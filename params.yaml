@@ -1,0 +1,19 @@
+data:
+  tickers: [SPY, QQQ, TLT, GLD, AAPL, MSFT, JPM, IWDA.AS]
+  start: "2012-01-01"
+  cache: data/raw/prices.csv
+
+models:
+  min_train: 750
+  refit_every: 21
+  gbm_refit_every: 63
+  ewma_lambda: 0.94
+  rolling_window: 21
+
+risk:
+  alphas: [0.95, 0.99]
+  hist_window: 250
+
+portfolio:
+  lookback: 252
+  rebalance_every: 21
