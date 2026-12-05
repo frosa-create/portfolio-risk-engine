@@ -16,7 +16,15 @@ def download_prices(tickers, start, end=None, cache="data/raw/prices.csv", refre
     
     import yfinance as yf
 
-    df = yf.download(tickers, start=start, end=end, auto_adjust=True, progress=False)["Close"]
+    df = yf.download(
+        tickers, start=start, end=end,
+        auto_adjust=True, progress=False,
+        threads=False,  # avoids the 'database is locked' error
+    )["Close"]
+    missing = [t for t in tickers if t not in df.columns or df[t].isna().all()]
+    if missing:
+        print(f"WARNING: no data for {missing}")
+    df = df.reindex(columns=tickers).dropna(axis=1, how="all")
     df = df.reindex(columns=tickers).dropna(axis=1, how="all") # drop tickers that failed 
     # different exchanges have different holidays: forward-fill gaps, then drop leftovers.
     df = df.dropna(how="all").ffill().dropna()
