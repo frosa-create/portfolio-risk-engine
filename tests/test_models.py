@@ -37,3 +37,21 @@ def test_rolling_has_no_lookahead():
     r2.iloc[-1] = 50.0
     a, b = models.rolling_var_forecast(r), models.rolling_var_forecast(r2)
     pd.testing.assert_series_equal(a.iloc[:-1], b.iloc[:-1])
+
+
+def test_garch_walk_forward_has_no_lookahead():
+    r = _r(900)
+    k = dict(min_train=500, refit_every=50)
+    m = 500 + 4 * 50                      # truncate exactly at a refit boundary
+    full = models.garch_var_forecast(r, **k)
+    trunc = models.garch_var_forecast(r.iloc[:m], **k)
+    np.testing.assert_allclose(full.iloc[:m].dropna(), trunc.iloc[:m].dropna(), rtol=1e-6)
+
+
+def test_gbm_walk_forward_has_no_lookahead():
+    r = _r(900)
+    k = dict(min_train=500, refit_every=50)
+    m = 500 + 4 * 50
+    full = models.gbm_var_forecast(r, **k)
+    trunc = models.gbm_var_forecast(r.iloc[:m], **k)
+    np.testing.assert_allclose(full.iloc[:m].dropna(), trunc.iloc[:m].dropna(), rtol=1e-6)
