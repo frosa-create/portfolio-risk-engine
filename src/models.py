@@ -66,7 +66,9 @@ def gbm_var_forecast(r: pd.Series, min_train: int = 750, refit_every: int = 63) 
     for start in range(min_train, len(r), refit_every):
         end = min(start + refit_every, len(r))
         Xtr = X.iloc[:start].dropna()          # rolling windows leave NaNs at the start
-        model = HistGradientBoostingRegressor(max_depth=3, learning_rate=0.05, max_iter=100, random_state=0)
+        model = HistGradientBoostingRegressor(
+            loss="poisson", max_depth=3, learning_rate=0.05, max_iter=100, random_state=0
+        )
         model.fit(Xtr, y.loc[Xtr.index])
         out.iloc[start:end] = np.clip(model.predict(X.iloc[start:end]), 1e-4, None)  # variance must be > 0
     return out
