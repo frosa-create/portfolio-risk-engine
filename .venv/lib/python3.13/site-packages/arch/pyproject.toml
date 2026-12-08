@@ -1,0 +1,527 @@
+[build-system]
+build-backend = 'mesonpy'
+# The build dependency group below repeats these pins (other than NumPy's) for builds
+# without build isolation, since a dependency group cannot include this table.
+# meson.build also checks the Cython floor.
+requires = [
+  "meson-python>=0.18.0",
+  "cython>=3.1.0,<4",
+  "numpy>=2.0.0,<3",
+  "setuptools-scm>=9.2.0,<10",
+]
+
+[project]
+name = "arch"
+dependencies = [
+  "numpy>=1.22.3,<3",
+  "pandas>=1.4.0",
+  "scipy>=1.8",
+  "statsmodels>=0.13.1",
+  "packaging",
+]
+authors = [{ name = "Kevin Sheppard", email = "kevin.k.sheppard@gmail.com" }]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Intended Audience :: End Users/Desktop",
+  "Intended Audience :: Financial and Insurance Industry",
+  "Intended Audience :: Science/Research",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
+  "Operating System :: MacOS :: MacOS X",
+  "Operating System :: Microsoft :: Windows",
+  "Operating System :: POSIX",
+  "Programming Language :: Python",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Cython",
+  "Topic :: Scientific/Engineering",
+]
+description = "ARCH for Python"
+dynamic = [
+  'version'
+]
+keywords = [
+  "arch",
+  "ARCH",
+  "variance",
+  "econometrics",
+  "volatility",
+  "finance",
+  "GARCH",
+  "bootstrap",
+  "random walk",
+  "unit root",
+  "Dickey Fuller",
+  "time series",
+  "confidence intervals",
+  "multiple comparisons",
+  "Reality Check",
+  "SPA",
+  "StepM",
+]
+license = "NCSA"
+license-files = [ "LICENSE.md" ]
+maintainers = [
+  { name = "Kevin Sheppard", email = "kevin.k.sheppard@gmail.com" },
+]
+readme = "README.md"
+requires-python = ">=3.10"
+
+[project.urls]
+homepage = "https://github.com/bashtage/arch"
+documentation = "https://bashtage.github.io/arch/"
+repository = "https://github.com/bashtage/arch"
+issues = "https://github.com/bashtage/arch/issues"
+changelog = "https://bashtage.github.io/arch/changes.html"
+
+# Development dependencies (PEP 735), installed with pip 25.1 or later. For example,
+#   python -m pip install --group dev
+#   python -m pip install -e . --no-build-isolation
+# installs everything needed to build, test and lint arch, and adding "--group doc" to
+# the first command also installs what the documentation needs. The groups do not
+# include the dependencies of arch, which pip installs with arch.
+[dependency-groups]
+# Everything that "python -m pip install -e . --no-build-isolation" needs
+build = [
+  "cython>=3.1.0,<4",
+  "meson>=1.9.0",  # meson_version in meson.build
+  "meson-python>=0.18.0",
+  "ninja",
+  "numpy",  # Its range is in the dependencies of arch
+  "setuptools-scm>=9.2.0,<10",
+]
+# numpydoc checks the docstrings, in "python -m numpydoc lint" and in
+# arch/tests/test_docstrings.py
+docstrings = [
+  "numpydoc>=1.10",
+]
+# The test runner and the docstring checks. Without matplotlib and seaborn, the tests of
+# the plots are skipped, and CI tests both with and without them. numba runs the
+# recursions only when arch is built without the Cython extensions.
+test = [
+  "pytest>=9",  # minversion in [tool.pytest]
+  "pytest-cov",
+  "pytest-xdist",
+  "coverage[toml]",  # Python 3.10 needs the extra to read [tool.coverage]
+  { include-group = "docstrings" },
+]
+# The example notebooks, which the slow tests in arch/tests/test_examples.py run and the
+# documentation shows
+notebooks = [
+  "ipython>=8",
+  "jupyter",
+  "nbconvert>=7.17.0",
+  "notebook",
+  "jupyter-server>=2.20.0",  # not directly required, pinned by Snyk to avoid a vulnerability
+  "jupyterlab>=4.4.8",  # not directly required, pinned by Snyk to avoid a vulnerability
+  "tornado>=6.5.7",  # not directly required, pinned by Snyk to avoid a vulnerability
+]
+lint = [
+  "black[jupyter]~=26.10.1",
+  "isort~=9.0",
+  "mypy>=1.3",
+  "pandas-stubs",
+  "ruff>=0.17.4",
+  "scipy-stubs",
+  { include-group = "docstrings" },
+]
+dev = [
+  { include-group = "build" },
+  { include-group = "test" },
+  { include-group = "lint" },
+  { include-group = "notebooks" },
+  "matplotlib>=3",
+  "seaborn",
+  "pytest-randomly",
+  "fonttools>=4.62.0",  # not directly required, pinned by Snyk to avoid a vulnerability
+  "urllib3>=2.8.0",  # not directly required, pinned by Snyk to avoid a vulnerability
+  "zipp>=3.19.1",  # not directly required, pinned by Snyk to avoid a vulnerability
+]
+# The documentation, in addition to the dev group
+doc = [
+  "nbsphinx",
+  "pickleshare",
+  "sphinx>=7",
+  "sphinx-immaterial",
+]
+# The scripts in arch/unitroot/critical_values/simulation that simulate the critical
+# values, in addition to the dev group
+simulation = [
+  "colorama",
+  "joblib",
+  "psutil",
+]
+
+[tool.meson-python.args]
+setup = ['--vsenv']
+
+[tool.setuptools_scm]
+version_file = "arch/_version.py"
+
+# black and ruff take their target Python versions from requires-python
+[tool.black]
+exclude = '''
+(
+  \.egg
+  | \.git
+  | \.mypy_cache
+  | \.pytest_cache
+  | buck-out
+  | ^/build/
+  | ^/dist/
+  | ^/arch/_version\.py$
+)
+'''
+
+[tool.pyright]
+exclude = [
+  "**/tests/**",
+]
+
+[tool.ruff]
+line-length = 88
+fix = false
+
+[tool.ruff.lint]
+typing-modules = ["arch._typing"]
+# flake8-bugbear codes that are used in noqa comments
+external = ["B042"]
+
+select = [
+  "ALL",
+  # pyflakes
+  "F",
+  # pycodestyle
+  "E", "W",
+  # flake8-2020
+  "YTT",
+  # flake8-bugbear
+  "B",
+  # flake8-quotes
+  "Q",
+  # flake8-debugger
+  "T10",
+  # flake8-gettext
+  "INT",
+  # pylint
+  "PL",
+  # flake8-pytest-style
+  "PT",
+  # misc lints
+  "PIE",
+  # flake8-pyi
+  "PYI",
+  # tidy imports
+  "TID",
+  # implicit string concatenation
+  "ISC",
+  # flake8-type-checking
+  "TC",
+  # comprehensions
+  "C4",
+  # pygrep-hooks
+  "PGH",
+  # Ruff-specific rules
+  "RUF",
+  # flake8-bandit: exec-builtin
+  "S102",
+  # Perflint
+  "PERF",
+  # flynt
+  "FLY",
+  # flake8-future-annotations
+  "FA",
+  # unconventional-import-alias
+  "ICN001",
+  # flake8-slots
+  "SLOT",
+  # flake8-raise
+  "RSE"
+]
+
+ignore = [
+  # Required to allow black formatting
+  # Whitespace before ':' (Needed for black)
+  "E203",
+  # Multiple statements on one line (colon) (E701)
+  "E701",
+  # Always ignore
+  # TC do not work with doc building
+  # Move application import `linearmodels....` into a type-checking block
+  "TC001",
+  # Move third-party import `...` into a type-checking block
+  "TC002",
+  # Move standard library import `...` into a type-checking block
+  "TC003",
+  # TODO: enable "PTH"
+  "PTH",
+  #  ### Intentionally disabled
+  # Too many arguments to function call
+  "PLR0913", # 55
+  # Too many branches
+  "PLR0912", # 14
+  # Too many statements
+  "PLR0915", # 21
+  # Magic number
+  "PLR2004",
+  # Like to suggest use [a, *b] instead of [a] + b
+  "RUF005",
+  # Logging issues with f-strings
+  "G",
+  # Commas interfere with black
+  "COM",
+  # Complains about asserts which are used in typing
+  "S",
+  # New temp ignores
+  "FBT",
+  "ANN",
+  "D",
+  "I",
+  "RET",
+  "BLE",
+  "INP",
+  "T",
+  "SIM",
+  "PD",
+  "C901",
+  "ERA",
+  "LOG",
+  "TRY",
+  "EM",
+  "A",
+  "ARG",
+  "SLF001",
+  "NPY",
+  "FIX",
+  "TD",
+  "EXE",
+  "UP",
+  "FURB",
+  "N",
+  "DTZ",
+  # Missing copyright
+  "CPY001",
+  # Too many positional arguments
+  "PLR0917",
+]
+
+# black keeps code within 88 characters but cannot shorten comments, docstrings and long
+# strings. E501 limits every line to 99 characters, as flake8 did.
+[tool.ruff.lint.pycodestyle]
+max-line-length = 99
+
+[tool.ruff.lint.per-file-ignores]
+# Has function names test for running test suite, not a (pytest) )test
+"arch/utility/__init__.py" = ["PT028"]
+# Greek letters in comments
+"arch/unitroot/_phillips_ouliaris.py" = ["RUF002"]
+"arch/unitroot/_engle_granger.py" = ["RUF001"]
+
+[tool.pytest]
+minversion = "9.0"
+testpaths = ["arch"]
+# strict_config, strict_markers, strict_xfail and strict_parametrization_ids
+strict = true
+empty_parameter_set_mark = "xfail"
+filterwarnings = [
+  "ignore:`formatargspec`:DeprecationWarning:statsmodels",
+  "ignore:Using or importing:DeprecationWarning",
+  "ignore:Session._key_changed is deprecated:DeprecationWarning",
+  "error:Support for multi-dimensional:DeprecationWarning",
+  "error:invalid value encountered in cos:RuntimeWarning",
+  "error:invalid value encountered in log:RuntimeWarning",
+  "error:divide by zero encountered in double_scalars:RuntimeWarning",
+  "error:More than 20 figures have been opened:RuntimeWarning:",
+  "error:invalid value encountered in sqrt:RuntimeWarning:",
+  "error:Inequality constraints incompatible::",
+  "error:Parameters are not consistent with a::",
+  "error:overflow encountered in double_scalars:RuntimeWarning:",
+  "error:overflow encountered in multiply:RuntimeWarning:",
+  "error:overflow encountered in square:RuntimeWarning",
+  "error:Values in x were outside bounds:RuntimeWarning:",
+  "error:Conversion of an array with ndim:DeprecationWarning:arch",
+  "error:invalid value encountered in divide:RuntimeWarning",
+  # "error:DatetimeIndex.values returning an ndarray::",
+]
+junit_family = "xunit2"
+markers = [
+  "slow: mark a test as slow"
+]
+
+
+[tool.isort]
+profile = "black"
+src_paths = ["arch"]
+sections = ["FUTURE","COMPAT","STDLIB","THIRDPARTY","FIRSTPARTY","LOCALFOLDER"]
+known_first_party = ["arch"]
+known_compat = ["arch.compat.*"]
+# The default skip list without _build, which holds arch/_build/git_version.py
+skip = [
+  ".eggs",
+  ".git",
+  ".mypy_cache",
+  ".nox",
+  ".tox",
+  ".venv",
+  "__pypackages__",
+  "buck-out",
+  "build",
+  "dist",
+  "node_modules",
+  "venv",
+]
+known_third_party=["Cython","numpy","matplotlib","pandas","pytest","cython","scipy","seaborn"]
+line_length=88
+force_grid_wrap=0
+multi_line_output=3
+combine_as_imports=true
+force_sort_within_sections=true
+include_trailing_comma=true
+use_parentheses=true
+
+[tool.coverage.run]
+source = [ "arch" ]
+branch = true
+plugins = [ "Cython.Coverage" ]
+omit = [
+  # Version file
+  "*/_version.py",
+  # Compatibility code
+  "*/compat/*",
+  # Scripts that simulate and fit the critical values
+  "*/critical_values/simulation/*",
+  "*/conftest.py",
+]
+
+[tool.coverage.report]
+show_missing = true
+# Report on the other files when one cannot be read
+ignore_errors = true
+# Regexes for lines to exclude from consideration
+exclude_also = [
+  # Have to re-enable the standard pragma
+  "pragma: no cover",
+
+  # Do not complain about missing debug-only code:
+  "def __repr__",
+  "if self\\.debug",
+
+  # Don't complain if tests don't hit defensive assertion code:
+  "raise NotImplementedError",
+  "except NotImplementedError",
+  "raise AssertionError",
+  # Ignore pass
+  "pass",
+  # Ignore failure messages
+  "pytest.xfail",
+  # Ignore ImportError protection
+  "raise ImportError",
+  "except ImportError",
+  # Ignore type checking code
+  "if TYPE_CHECKING",
+  "elif TYPE_CHECKING",
+  # Cython function declarations
+  "cdef",
+  # Cython functions with void
+  "cdef void",
+  # Numba jit decorators
+  "@jit",
+  # Do not complain if non-runnable code is not run:
+  "if 0:",
+  "if __name__ == .__main__.:",
+]
+include = [ "*/arch/*" ]
+omit = [
+  "*/_version.py",
+  "*/compat/*",
+  # Scripts that simulate and fit the critical values
+  "*/critical_values/simulation/*",
+  "*recursions.py",
+  "*samplers.py",
+]
+
+[tool.coverage.html]
+directory = "coverage_html_report"
+
+[tool.mypy]
+exclude = [
+  "tests",
+  "unitroot/critical_values/simulation",
+]
+ignore_missing_imports=true
+no_implicit_optional=true
+strict_equality=true
+disallow_untyped_defs=true
+disallow_incomplete_defs=true
+show_error_context=true
+
+[[tool.mypy.overrides]]
+module = "arch.tests.*"
+check_untyped_defs=false
+disallow_untyped_defs=false
+disallow_incomplete_defs=false
+
+[[tool.mypy.overrides]]
+module = ["conftest", "arch.conftest", "arch._version"]
+check_untyped_defs=false
+disallow_untyped_defs=false
+disallow_incomplete_defs=false
+
+[[tool.mypy.overrides]]
+module = [
+  "unitroot.critical_values.simulation.*",
+  "arch.unitroot.critical_values.simulation.*",
+]
+check_untyped_defs=false
+disallow_untyped_defs=false
+disallow_incomplete_defs=false
+
+[tool.pyrefly]
+project-excludes = ["**/tests*"]
+preset = "legacy"
+ignore-missing-imports = ["*"]
+
+[tool.numpydoc_validation]
+# Run with ``python -m numpydoc lint $(git ls-files "arch/*.py")``.  "all" with other
+# codes listed is "everything except those codes".
+checks = [
+  "all",
+  # Not required: extended summary, See Also section, Examples section
+  "ES01",
+  "SA01",
+  "EX01",
+  # Not required: a Returns entry may be named (``names : list of str``)
+  "RT02",
+  # The linter reads the source, so it cannot see the docstrings that DocStringInheritor
+  # copies from the base class when a class is created, and it reports every one of
+  # those methods.  arch/tests/test_docstrings.py checks it on the live objects.
+  "GL08",
+  # The linter treats a property like a method and wants a Returns section for it.
+  # arch/tests/test_docstrings.py checks it on the live objects, which can tell them
+  # apart.
+  "RT01",
+]
+# Matched against the dotted name ``module.Class.method`` (``module`` is the file stem):
+# private objects and special methods, which the documentation does not show.
+exclude = [
+  '\._',
+  '\.__\w+__$',
+]
+# Matched against the start of the file path, which uses forward slashes.
+exclude_files = [
+  # Tests and test configuration
+  '(.*/)?tests/',
+  '(.*/)?conftest\.py',
+  # Generated critical value tables and the scripts that produce them
+  '(.*/)?critical_values/',
+  # Implementations that are only used through documented objects
+  '(.*/)?_samplers_python\.py',
+  '(.*/)?recursions_python\.py',
+  # Build helpers, the generated version file and vendored code
+  '(.*/)?_build/',
+  '(.*/)?_version\.py',
+  '(.*/)?vendor/',
+]
