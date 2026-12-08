@@ -22,6 +22,8 @@ Daily adjusted closes from Yahoo Finance (`yfinance`), January 2012 to December 
 6. **Backtesting:** breach counts and the Kupiec proportion-of-failures test.
 
 ## Results
+![Dashboard](docs/dashboard_overview.png)
+![Dashboard](docs/dashboard_backtest.png)
 
 ### Volatility forecast accuracy (SPY, 3,104 out-of-sample days)
 | Model | QLIKE ↓ | QLIKE excl. COVID window ↓ | RMSE ↓ |
