@@ -52,7 +52,7 @@ def synthetic_prices(n_days=3000, n_assets=6, seed=42) -> pd.DataFrame:
     for t in range(n_days):
         z = np.sqrt(0.25) * rng.standard_normal() + np.sqrt(0.75) * rng.standard_normal(n_assets)
         rets[t] = np.sqrt(var) * z
-        var = omega + alpha + rets[t] ** 2 + beta * var
+        var = omega + alpha * rets[t] ** 2 + beta * var
     idx = pd.bdate_range("2012-01-02", periods=n_days)
     cols = [f"ASSET_{i + 1}" for i in range(n_assets)]
     return pd.DataFrame(100 * np.exp(np.cumsum(rets / 100, axis=0)), index=idx, columns=cols)
