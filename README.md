@@ -75,6 +75,11 @@ Tests include look-ahead checks for every forecasting model: each test alters fu
 - Minimum-variance FHS slightly under-covers at 99%; a longer calibration window or a Student-t variant may help.
 - No transaction costs; portfolio returns are weighted log returns (a standard daily approximation).
 
+## Reproducibility
+- **DVC** versions the pipeline: `dvc repro` reruns data download and the full pipeline only when code or `params.yaml` change (`dvc dag` shows the stages). The data end date is pinned in `params.yaml`.
+- **Docker:** `docker build -t vol-risk-engine . && docker run --rm -p 8501:8501 vol-risk-engine` serves the dashboard.
+- Prices come from Yahoo Finance via `yfinance` and are not redistributed in this repo. Results reflect data through 4 December 2026.
+
 ## Quick start
 ```bash
 git clone <this-repo> && cd <this-repo>
