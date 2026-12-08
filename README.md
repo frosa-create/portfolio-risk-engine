@@ -6,6 +6,9 @@ A walk-forward volatility forecasting and Value-at-Risk (VaR) backtesting pipeli
 
 ![SPY daily returns showing volatility clustering](docs/spy_returns.png)
 
+**Live Demo:** [Streamlit Dashboard]
+https://frosa-portfolio-risk-engine.streamlit.app/
+
 ## Why this problem
 Prices are close to unpredictable, but **volatility clusters**: calm periods and turbulent periods come in streaks (see the plot above). That makes risk forecastable, and risk forecasts drive position sizing, margin and capital requirements.
 
