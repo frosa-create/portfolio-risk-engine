@@ -1,0 +1,63 @@
+schema: '2.0'
+stages:
+  fetch_data:
+    cmd: python -m src.data
+    deps:
+    - path: src/data.py
+      hash: md5
+      md5: be0a46d5f727b9b1d6d189126c26508e
+      size: 2494
+    params:
+      params.yaml:
+        data:
+          end: '2026-12-05'
+          tickers:
+          - SPY
+          - QQQ
+          - TLT
+          - GLD
+          - AAPL
+          - MSFT
+          - JPM
+          - IWDA.AS
+          start: '2012-01-01'
+          cache: data/raw/prices.csv
+    outs:
+    - path: data/raw/prices.csv
+      hash: md5
+      md5: 4a93d35b4a0f8f688f1be67636748251
+      size: 601410
+  run_pipeline:
+    cmd: python -m src.run_pipeline
+    deps:
+    - path: data/raw/prices.csv
+      hash: md5
+      md5: 4a93d35b4a0f8f688f1be67636748251
+      size: 601410
+    - path: src
+      hash: md5
+      md5: 937c92e9cf4a408fadc0d70cfa13a5e0.dir
+      size: 44083
+      nfiles: 14
+    params:
+      params.yaml:
+        models:
+          min_train: 750
+          refit_every: 21
+          gbm_refit_every: 63
+          ewma_lambda: 0.94
+          rolling_window: 21
+        portfolio:
+          lookback: 252
+          rebalance_every: 21
+        risk:
+          alphas:
+          - 0.95
+          - 0.99
+          hist_window: 250
+    outs:
+    - path: results
+      hash: md5
+      md5: b53ea9cfe30028eba234663f6d721448.dir
+      size: 2596785
+      nfiles: 7

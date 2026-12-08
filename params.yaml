@@ -1,4 +1,5 @@
 data:
+  end: "2026-12-05"
   tickers: [SPY, QQQ, TLT, GLD, AAPL, MSFT, JPM, IWDA.AS]
   start: "2012-01-01"
   cache: data/raw/prices.csv

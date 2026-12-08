@@ -1,0 +1,21 @@
+stages:
+  fetch_data:
+    cmd: python -m src.data
+    deps:
+      - src/data.py
+    params:
+      - data
+    outs:
+      - data/raw/prices.csv
+  run_pipeline:
+    cmd: python -m src.run_pipeline
+    deps:
+      - src
+      - data/raw/prices.csv
+    params:
+      - models
+      - risk
+      - portfolio
+    outs:
+      - results:
+          cache: false

@@ -60,5 +60,5 @@ def synthetic_prices(n_days=3000, n_assets=6, seed=42) -> pd.DataFrame:
 
 if __name__ == "__main__":
     p = yaml.safe_load(open("params.yaml"))["data"]
-    df = download_prices(p["tickers"], p["start"], cache=p["cache"], refresh=True)
+    df = download_prices(p["tickers"], p["start"], end=p.get("end"), cache=p["cache"], refresh=True)
     print(f"Saved {df.shape[0]} rows x {df.shape[1]} assets to {p['cache']}")

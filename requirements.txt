@@ -7,5 +7,3 @@ yfinance
 matplotlib
 pyyaml
 streamlit
-pytest
-dvc
