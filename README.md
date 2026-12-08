@@ -87,6 +87,9 @@ python -m pytest -q
 ```
 Offline smoke test with simulated data: `python -m src.run_pipeline --synthetic`.
 
+
+- **Docker:** `docker build -t vol-risk-engine . && docker run --rm -p 8501:8501 vol-risk-engine` serves the dashboard from the committed results.
+
 ## Project structure
 ```
 src/data.py          download, cache, returns, synthetic data
